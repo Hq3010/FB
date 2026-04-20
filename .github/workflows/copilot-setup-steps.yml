@@ -1,0 +1,94 @@
+name: "Copilot Setup Steps - Web Crawler Skill"
+
+on:
+    workflow_dispatch:
+    push:
+        paths:
+            - .github/workflows/copilot-setup-steps.yml
+    pull_request:
+        paths:
+            - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+    # Job MUST be called copilot-setup-steps
+    copilot-setup-steps:
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+
+        permissions:
+            contents: read
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v5
+
+            # ── Python + Web Crawling Libraries ──
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+
+            - name: Install Python crawling dependencies
+              run: |
+                  pip install --upgrade pip
+                  pip install \
+                    requests \
+                    httpx \
+                    aiohttp \
+                    beautifulsoup4 \
+                    lxml \
+                    scrapy \
+                    selenium \
+                    playwright \
+                    parsel \
+                    cssselect \
+                    html5lib \
+                    feedparser \
+                    trafilatura \
+                    newspaper3k \
+                    readability-lxml \
+                    fake-useragent \
+                    python-dotenv \
+                    pandas \
+                    openpyxl
+
+            - name: Install Playwright browsers
+              run: playwright install --with-deps chromium
+
+            # ── Node.js + Puppeteer/Cheerio ──
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "20"
+
+            - name: Install Node.js crawling dependencies
+              run: |
+                  npm install -g \
+                    puppeteer \
+                    cheerio \
+                    axios \
+                    node-fetch \
+                    crawlee
+
+            # ── System utilities ──
+            - name: Install system crawling tools
+              run: |
+                  sudo apt-get update -qq
+                  sudo apt-get install -y -qq \
+                    wget \
+                    curl \
+                    jq \
+                    html-xml-utils \
+                    lynx
+
+            - name: Verify installations
+              run: |
+                  echo "=== Python ==="
+                  python --version
+                  python -c "import requests, bs4, scrapy, playwright; print('Python crawl libs OK')"
+                  echo "=== Node.js ==="
+                  node --version
+                  echo "=== System tools ==="
+                  curl --version | head -1
+                  wget --version | head -1
+                  echo "✅ Web Crawler skill ready!"
